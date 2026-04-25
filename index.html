@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>春日部つむぎ 読み上げ</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --accent: #e8845a;
+      --accent-light: #f5b08a;
+      --accent-dark: #c4613a;
+      --bg: #1a1a1e;
+      --surface: #242428;
+      --surface2: #2e2e34;
+      --border: #3a3a42;
+      --text: #f0ede8;
+      --text-sub: #9a9090;
+      --radius: 12px;
+    }
+
+    body {
+      font-family: "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 32px 16px;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 32px;
+    }
+
+    header h1 {
+      font-size: 1.6rem;
+      font-weight: 700;
+      color: var(--accent-light);
+      letter-spacing: 0.04em;
+    }
+
+    header p {
+      font-size: 0.85rem;
+      color: var(--text-sub);
+      margin-top: 6px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      width: 100%;
+      max-width: 680px;
+      margin-bottom: 16px;
+    }
+
+    .card-title {
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-sub);
+      margin-bottom: 14px;
+    }
+
+    textarea {
+      width: 100%;
+      min-height: 140px;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--text);
+      font-size: 1rem;
+      font-family: inherit;
+      padding: 14px;
+      resize: vertical;
+      outline: none;
+      transition: border-color 0.2s;
+      line-height: 1.7;
+    }
+
+    textarea:focus { border-color: var(--accent); }
+
+    .controls {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 16px;
+      margin-top: 16px;
+    }
+
+    @media (max-width: 480px) {
+      .controls { grid-template-columns: 1fr; }
+    }
+
+    .control-item label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.8rem;
+      color: var(--text-sub);
+      margin-bottom: 6px;
+    }
+
+    .control-item label span {
+      color: var(--accent-light);
+      font-weight: 600;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    .btn-row {
+      display: flex;
+      gap: 10px;
+      margin-top: 20px;
+    }
+
+    button {
+      font-family: inherit;
+      font-size: 0.95rem;
+      font-weight: 600;
+      border: none;
+      border-radius: 8px;
+      padding: 12px 24px;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    #btn-speak {
+      flex: 1;
+      background: var(--accent);
+      color: #fff;
+    }
+
+    #btn-speak:hover:not(:disabled) { background: var(--accent-dark); }
+
+    #btn-speak:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    #btn-stop {
+      background: var(--surface2);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    #btn-stop:hover { border-color: var(--accent); }
+
+    .status {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.82rem;
+      margin-top: 14px;
+      min-height: 20px;
+      color: var(--text-sub);
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--text-sub);
+      flex-shrink: 0;
+    }
+
+    .dot.ok { background: #5ec46e; }
+    .dot.error { background: #e05a5a; }
+    .dot.loading { background: var(--accent); animation: pulse 1s infinite; }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.3; }
+    }
+
+    audio {
+      width: 100%;
+      margin-top: 14px;
+      border-radius: 8px;
+    }
+
+    /* Settings */
+    .settings-row {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .settings-row input[type="text"] {
+      flex: 1;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--text);
+      font-size: 0.9rem;
+      font-family: monospace;
+      padding: 10px 12px;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    .settings-row input[type="text"]:focus { border-color: var(--accent); }
+
+    .settings-row button {
+      background: var(--surface2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      font-size: 0.85rem;
+      padding: 10px 16px;
+      white-space: nowrap;
+    }
+
+    .settings-row button:hover { border-color: var(--accent); }
+
+    .style-select {
+      display: flex;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .style-btn {
+      background: var(--surface2);
+      color: var(--text-sub);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 0.82rem;
+      padding: 6px 14px;
+    }
+
+    .style-btn.active {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+
+    .note {
+      font-size: 0.78rem;
+      color: var(--text-sub);
+      background: var(--surface2);
+      border-left: 3px solid var(--accent);
+      padding: 10px 14px;
+      border-radius: 4px;
+      margin-top: 12px;
+      line-height: 1.6;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>🍊 春日部つむぎ 読み上げ</h1>
+  <p>VOICEVOX Engine (ローカル) 経由でテキストを読み上げます</p>
+</header>
+
+<!-- メインカード -->
+<div class="card">
+  <div class="card-title">テキスト入力</div>
+  <textarea id="text-input" placeholder="ここにテキストを入力してください…&#10;例: こんにちは！春日部つむぎです。よろしくお願いします！"></textarea>
+
+  <div class="controls">
+    <div class="control-item">
+      <label>話速 <span id="speed-val">1.0</span></label>
+      <input type="range" id="speed" min="0.5" max="2.0" step="0.05" value="1.0" />
+    </div>
+    <div class="control-item">
+      <label>音高 <span id="pitch-val">0.0</span></label>
+      <input type="range" id="pitch" min="-0.15" max="0.15" step="0.01" value="0.0" />
+    </div>
+    <div class="control-item">
+      <label>抑揚 <span id="intonation-val">1.0</span></label>
+      <input type="range" id="intonation" min="0.0" max="2.0" step="0.05" value="1.0" />
+    </div>
+  </div>
+
+  <div class="btn-row">
+    <button id="btn-speak">▶ 読み上げる</button>
+    <button id="btn-stop">■ 停止</button>
+  </div>
+
+  <div class="status">
+    <div class="dot" id="status-dot"></div>
+    <span id="status-text">待機中</span>
+  </div>
+
+  <audio id="audio-player" controls style="display:none"></audio>
+</div>
+
+<!-- 設定カード -->
+<div class="card">
+  <div class="card-title">設定</div>
+
+  <div style="font-size:0.82rem; color:var(--text-sub); margin-bottom:8px;">VOICEVOX Engine URL</div>
+  <div class="settings-row">
+    <input type="text" id="server-url" value="http://localhost:50021" />
+    <button id="btn-check">接続確認</button>
+  </div>
+
+  <div style="font-size:0.82rem; color:var(--text-sub); margin-top:16px; margin-bottom:8px;">スタイル</div>
+  <div class="style-select">
+    <button class="style-btn active" data-id="8">ノーマル (ID:8)</button>
+    <button class="style-btn" data-id="3008">ハミング (ID:3008)</button>
+  </div>
+
+  <div class="note">
+    <strong>起動手順：</strong><br>
+    1. VOICEVOXを起動（エンジンが自動でポート50021で立ち上がります）<br>
+    2. このページをブラウザで開く（ローカルファイルまたは <code>python -m http.server</code>）<br>
+    3. テキストを入力して「読み上げる」を押す
+  </div>
+</div>
+
+<script>
+  // --- State ---
+  let currentAudio = null;
+  let speakerId = 8;
+
+  const textInput   = document.getElementById('text-input');
+  const btnSpeak    = document.getElementById('btn-speak');
+  const btnStop     = document.getElementById('btn-stop');
+  const btnCheck    = document.getElementById('btn-check');
+  const audioPlayer = document.getElementById('audio-player');
+  const statusDot   = document.getElementById('status-dot');
+  const statusText  = document.getElementById('status-text');
+  const serverUrl   = document.getElementById('server-url');
+
+  // --- Sliders ---
+  ['speed', 'pitch', 'intonation'].forEach(id => {
+    const el  = document.getElementById(id);
+    const val = document.getElementById(id + '-val');
+    el.addEventListener('input', () => { val.textContent = parseFloat(el.value).toFixed(2); });
+  });
+
+  // --- Style buttons ---
+  document.querySelectorAll('.style-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.style-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      speakerId = parseInt(btn.dataset.id);
+    });
+  });
+
+  // --- Status helper ---
+  function setStatus(state, message) {
+    statusDot.className = 'dot ' + state;
+    statusText.textContent = message;
+  }
+
+  // --- Connection check ---
+  btnCheck.addEventListener('click', async () => {
+    setStatus('loading', '接続確認中…');
+    try {
+      const res = await fetch(`${serverUrl.value}/version`, { signal: AbortSignal.timeout(4000) });
+      const version = await res.text();
+      setStatus('ok', `接続OK — VOICEVOX Engine ${version.replace(/"/g, '')}`);
+    } catch (e) {
+      setStatus('error', 'エンジンに接続できません。VOICEVOXが起動しているか確認してください。');
+    }
+  });
+
+  // --- Speak ---
+  btnSpeak.addEventListener('click', async () => {
+    const text = textInput.value.trim();
+    if (!text) { setStatus('error', 'テキストを入力してください'); return; }
+
+    btnSpeak.disabled = true;
+    setStatus('loading', '音声クエリ生成中…');
+
+    try {
+      const base    = serverUrl.value.replace(/\/$/, '');
+      const speaker = speakerId;
+
+      // 1. audio_query
+      const qRes = await fetch(
+        `${base}/audio_query?text=${encodeURIComponent(text)}&speaker=${speaker}`,
+        { method: 'POST', signal: AbortSignal.timeout(15000) }
+      );
+      if (!qRes.ok) throw new Error(`audio_query失敗: ${qRes.status}`);
+      const query = await qRes.json();
+
+      // Apply slider values
+      query.speedScale      = parseFloat(document.getElementById('speed').value);
+      query.pitchScale      = parseFloat(document.getElementById('pitch').value);
+      query.intonationScale = parseFloat(document.getElementById('intonation').value);
+
+      setStatus('loading', '音声合成中…');
+
+      // 2. synthesis
+      const sRes = await fetch(
+        `${base}/synthesis?speaker=${speaker}`,
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(query),
+          signal: AbortSignal.timeout(30000)
+        }
+      );
+      if (!sRes.ok) throw new Error(`synthesis失敗: ${sRes.status}`);
+
+      const blob   = await sRes.blob();
+      const objUrl = URL.createObjectURL(blob);
+
+      // Stop previous
+      if (currentAudio) { currentAudio.pause(); URL.revokeObjectURL(currentAudio.src); }
+
+      audioPlayer.src   = objUrl;
+      audioPlayer.style.display = 'block';
+      currentAudio      = audioPlayer;
+
+      await audioPlayer.play();
+      setStatus('ok', '再生中');
+
+      audioPlayer.onended = () => setStatus('ok', '再生完了');
+
+    } catch (e) {
+      setStatus('error', e.message || 'エラーが発生しました');
+    } finally {
+      btnSpeak.disabled = false;
+    }
+  });
+
+  // --- Stop ---
+  btnStop.addEventListener('click', () => {
+    if (currentAudio) { currentAudio.pause(); currentAudio.currentTime = 0; }
+    setStatus('', '停止しました');
+  });
+
+  // --- Ctrl+Enter to speak ---
+  textInput.addEventListener('keydown', e => {
+    if (e.key === 'Enter' && e.ctrlKey) btnSpeak.click();
+  });
+</script>
+</body>
+</html>
